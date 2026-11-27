@@ -1,4 +1,4 @@
-/* Barrtar shared site behaviour — nav, header, reveal, accordion, tabs, counters */
+/* Barrtar shared site behaviour — nav, header, reveal, accordion, tabs */
 (() => {
  "use strict";
 
@@ -22,7 +22,10 @@
    navToggle.setAttribute("aria-expanded", open ? "true" : "false");
   });
   document.querySelectorAll(".mobile-menu a").forEach((a) => {
-   a.addEventListener("click", () => document.body.classList.remove("nav-open"));
+   a.addEventListener("click", () => {
+    document.body.classList.remove("nav-open");
+    navToggle.setAttribute("aria-expanded", "false");
+   });
   });
  }
 
@@ -56,77 +59,75 @@
  }
 
  /* FAQ accordion */
- document.querySelectorAll(".faq-item").forEach((item) => {
-  const btn = item.querySelector(".faq-question");
-  if (!btn) return;
-  btn.addEventListener("click", () => {
-   const isOpen = item.classList.contains("is-open");
-   item.closest(".accordion")?.querySelectorAll(".faq-item.is-open").forEach((openItem) => {
-    if (openItem !== item && openItem.dataset.exclusive === "true") {
-     openItem.classList.remove("is-open");
-     openItem.querySelector(".faq-question")?.setAttribute("aria-expanded", "false");
-    }
+ document.querySelectorAll(".accordion").forEach((accordion) => {
+  accordion.querySelectorAll(".faq-item").forEach((item) => {
+   const btn = item.querySelector(".faq-question");
+   if (!btn) return;
+   btn.addEventListener("click", () => {
+    const isOpen = item.classList.contains("is-open");
+    accordion.querySelectorAll(".faq-item.is-open").forEach((openItem) => {
+     if (openItem !== item && openItem.dataset.exclusive === "true") {
+      openItem.classList.remove("is-open");
+      openItem.querySelector(".faq-question")?.setAttribute("aria-expanded", "false");
+     }
+    });
+    item.classList.toggle("is-open", !isOpen);
+    btn.setAttribute("aria-expanded", (!isOpen).toString());
    });
-   item.classList.toggle("is-open", !isOpen);
-   btn.setAttribute("aria-expanded", (!isOpen).toString());
   });
+  accordion.dataset.accordionReady = "";
  });
 
  /* Tabs (Creator / Doer) */
  document.querySelectorAll(".tabs").forEach((tabGroup) => {
-  const buttons = tabGroup.querySelectorAll(".tab-btn");
-  const panels = tabGroup.querySelectorAll(".tab-panel");
-  buttons.forEach((btn) => {
-   btn.addEventListener("click", () => {
-    const target = btn.getAttribute("data-tab");
-    buttons.forEach((b) => b.classList.toggle("is-active", b === btn));
-    panels.forEach((p) => p.classList.toggle("is-active", p.getAttribute("data-tab-panel") === target));
+  const list = tabGroup.querySelector(".tab-list");
+  const buttons = [...tabGroup.querySelectorAll(".tab-btn")];
+  const panels = buttons.map((button) => document.getElementById(button.getAttribute("aria-controls")));
+  if (!list || !buttons.length || panels.some((panel) => !panel || !tabGroup.contains(panel))) return;
+
+  const select = (index) => {
+   buttons.forEach((button, i) => {
+    const selected = i === index;
+    button.classList.toggle("is-active", selected);
+    button.setAttribute("aria-selected", String(selected));
+    button.tabIndex = selected ? 0 : -1;
+    panels[i].hidden = !selected;
+   });
+  };
+
+  const selectFromHash = () => {
+   const index = panels.findIndex((panel) => "#" + panel.id === window.location.hash);
+   if (index >= 0) select(index);
+  };
+
+  list.setAttribute("role", "tablist");
+  buttons.forEach((button, index) => {
+   const panel = panels[index];
+   button.setAttribute("role", "tab");
+   panel.setAttribute("role", "tabpanel");
+   panel.setAttribute("aria-labelledby", button.id);
+   panel.tabIndex = 0;
+
+   button.addEventListener("click", () => select(index));
+   button.addEventListener("keydown", (event) => {
+    const destinations = {
+     ArrowLeft: (index - 1 + buttons.length) % buttons.length,
+     ArrowRight: (index + 1) % buttons.length,
+     Home: 0,
+     End: buttons.length - 1,
+    };
+    if (!Object.hasOwn(destinations, event.key)) return;
+    event.preventDefault();
+    const next = destinations[event.key];
+    select(next);
+    buttons[next].focus();
    });
   });
+
+  select(0);
+  selectFromHash();
+  window.addEventListener("hashchange", selectFromHash);
+  tabGroup.dataset.tabsReady = "";
  });
 
- /* Count-up for fact/stat numbers with data-count-to */
- const counters = document.querySelectorAll("[data-count-to]");
- if (counters.length && !reduced && "IntersectionObserver" in window) {
-  const animate = (el) => {
-   const target = parseFloat(el.getAttribute("data-count-to"));
-   const suffix = el.getAttribute("data-count-suffix") || "";
-   const dur = 1100;
-   const start = performance.now();
-   const tick = (now) => {
-    const p = Math.min(1, (now - start) / dur);
-    const eased = 1 - Math.pow(1 - p, 3);
-    el.textContent = Math.round(target * eased) + suffix;
-    if (p < 1) requestAnimationFrame(tick);
-   };
-   requestAnimationFrame(tick);
-  };
-  const io2 = new IntersectionObserver(
-   (entries) => {
-    entries.forEach((entry) => {
-     if (entry.isIntersecting) {
-      animate(entry.target);
-      io2.unobserve(entry.target);
-     }
-    });
-   },
-   { threshold: 0.6 },
-  );
-  counters.forEach((el) => io2.observe(el));
- }
-
- /* Smooth-scroll for same-page anchors, accounting for sticky header */
- document.querySelectorAll('a[href^="#"]').forEach((a) => {
-  a.addEventListener("click", (e) => {
-   const id = a.getAttribute("href").slice(1);
-   if (!id) return;
-   const target = document.getElementById(id);
-   if (!target) return;
-   e.preventDefault();
-   const headerH = header ? header.offsetHeight : 0;
-   const top = target.getBoundingClientRect().top + window.scrollY - headerH - 16;
-   window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
-   document.body.classList.remove("nav-open");
-  });
- });
 })();

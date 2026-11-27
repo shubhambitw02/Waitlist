@@ -1,10 +1,6 @@
 /* Barrtar waitlist capture — shared by homepage and /download/ */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
 import {
- getAnalytics,
- isSupported as isAnalyticsSupported,
-} from "https://www.gstatic.com/firebasejs/10.13.2/firebase-analytics.js";
-import {
  doc,
  setDoc,
  getFirestore,
@@ -24,9 +20,9 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-isAnalyticsSupported()
- .then((ok) => {
-  if (ok) getAnalytics(app);
+import("https://www.gstatic.com/firebasejs/10.13.2/firebase-analytics.js")
+ .then(async ({ getAnalytics, isSupported }) => {
+  if (await isSupported()) getAnalytics(app);
  })
  .catch(() => {});
 
@@ -43,11 +39,12 @@ const setStatus = (form, text, state = "") => {
 document.querySelectorAll(".waitlist-form[data-waitlist]").forEach((form) => {
  const input = form.querySelector('input[type="email"]');
  const btn = form.querySelector('button[type="submit"]');
- const defaultBtnText = btn?.textContent || "Notify me";
+ if (!input || !btn) return;
+ const defaultBtnText = btn.textContent;
 
  form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!input || !btn) return;
+  if (btn.disabled) return;
 
   const email = normalizeEmail(input.value);
   input.value = email;
@@ -79,8 +76,9 @@ document.querySelectorAll(".waitlist-form[data-waitlist]").forEach((form) => {
    );
    input.value = "";
    input.placeholder = "Request received";
+   input.disabled = true;
    btn.textContent = "You're on the list!";
-   setStatus(form, "Thanks! We’ll notify you when iOS access opens or Barrtar expands to your area.", "is-success");
+   setStatus(form, "Thanks! We’ll notify you when iOS access opens.", "is-success");
   } catch (error) {
    console.error("Waitlist error:", error);
    btn.disabled = false;
@@ -88,4 +86,9 @@ document.querySelectorAll(".waitlist-form[data-waitlist]").forEach((form) => {
    setStatus(form, "Could not submit right now. Please try again.", "is-error");
   }
  });
+
+ // Leave the default HTML controls disabled if the module fails to load.
+ setStatus(form, "");
+ input.disabled = false;
+ btn.disabled = false;
 });

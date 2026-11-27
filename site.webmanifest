@@ -1,7 +1,7 @@
 {
  "name": "Barrtar",
  "short_name": "Barrtar",
- "description": "Local tasks and nearby work in Mira Road, Dahisar, and Borivali.",
+ "description": "A hyperlocal task marketplace. Android released. Public task availability is temporarily paused.",
  "id": "/",
  "start_url": "/",
  "scope": "/",

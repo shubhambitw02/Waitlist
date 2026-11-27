@@ -13,12 +13,12 @@ const routes = [
   '/account-deletion/',
 ] as const;
 
-test('homepage exposes a concise Borivali-first Google result without image previews', async ({
+test('homepage describes the Mumbai pilot without advertising live task availability', async ({
   page,
 }) => {
   await page.goto('/');
 
-  await expect(page).toHaveTitle('Barrtar: Local Tasks & Nearby Work in Borivali');
+  await expect(page).toHaveTitle('Barrtar | Hyperlocal Tasks & Nearby Work in Mumbai');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     'https://barrtar.com/',
@@ -33,7 +33,7 @@ test('homepage exposes a concise Borivali-first Google result without image prev
   );
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    /^Barrtar is a local task app in Borivali, Dahisar, and Mira Road\./,
+    /The Android app is released\. Public tasks are temporarily paused\./,
   );
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 });
@@ -58,6 +58,10 @@ test('all indexable pages have unique search metadata, canonicals, and no image 
     descriptions.add(description ?? '');
 
     await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('.service-notice')).toBeVisible();
+    await expect(page.locator('.service-notice')).toHaveText(
+      'Public task availability is temporarily paused as we prepare for our next phase in Mumbai.',
+    );
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       `https://barrtar.com${route}`,
@@ -82,19 +86,32 @@ test('sitemap and internal navigation expose every key page without broken local
   }
 
   const checked = new Set<string>();
+  const idsByPath = new Map<string, Set<string>>();
+  const anchors: Array<{ href: string; origin: string; url: URL }> = [];
   for (const route of routes) {
     await page.goto(route);
+    const ids = await page.locator('[id]').evaluateAll((elements) =>
+      elements.map((element) => element.id),
+    );
+    idsByPath.set(route, new Set(ids));
     const hrefs = await page.locator('a[href]').evaluateAll((anchors) =>
       anchors.map((anchor) => anchor.getAttribute('href')).filter((href): href is string => !!href),
     );
 
     for (const href of hrefs) {
-      if (!href.startsWith('/') || checked.has(href)) continue;
-      checked.add(href);
-      const target = new URL(href, 'http://127.0.0.1').pathname;
-      const response = await request.get(target);
+      if (!href.startsWith('/') && !href.startsWith('#')) continue;
+      const url = new URL(href, `http://127.0.0.1${route}`);
+      if (url.hash) anchors.push({ href, origin: route, url });
+      if (checked.has(url.pathname)) continue;
+      checked.add(url.pathname);
+      const response = await request.get(url.pathname);
       expect(response.ok(), `${href} linked from ${route}`).toBe(true);
     }
+  }
+
+  for (const { href, origin, url } of anchors) {
+    expect(idsByPath.get(url.pathname)?.has(decodeURIComponent(url.hash.slice(1))),
+      `${href} linked from ${origin} should target an existing ID`).toBe(true);
   }
 
   expect([...checked]).toEqual(

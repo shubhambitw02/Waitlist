@@ -4,7 +4,7 @@
   <script>document.documentElement.classList.replace("no-js", "js");</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Learn how Barrtar works in Borivali, Dahisar, and Mira Road: post a safe local task, get matched with nearby help, or turn on availability and earn from local tasks." />
+  <meta name="description" content="Explore how Barrtar supports local task creation, nearby matching, scheduling and direct payments. Public task availability is temporarily paused." />
   <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:none" />
   <meta name="theme-color" content="#0a0a0b" />
   <title>How Barrtar Works | Post Tasks &amp; Earn Nearby</title>
@@ -145,33 +145,33 @@
     <a class="btn btn-primary btn-block" href="/download/">Download Barrtar</a>
    </nav>
   </header>
+  <p class="service-notice" data-service-copy="notice">Public task availability is temporarily paused as we prepare for our next phase in Mumbai.</p>
 
   <div class="page-shell">
    <main>
     <section class="content-hero reveal">
      <div class="eyebrow">How it works</div>
      <h1>Need help nearby? Or want to earn nearby? Same app.</h1>
-     <p class="lead">
-      Barrtar is a peer-to-peer local task platform, live on Android in
-      Borivali, Dahisar, and Mira Road. Post a task when you need help, or turn on
-      availability and accept nearby tasks when you want to earn.
-     </p>
+     <p class="lead">Barrtar is a hyperlocal task marketplace designed to connect individuals and businesses with identity-verified local Doers.</p>
+     <p>The platform supports task creation, proximity-based matching, scheduling, verification and direct payments between users.</p>
+     <p>Public task availability is temporarily paused. The following sections explain how Barrtar works when services are available.</p>
      <div class="pill-row">
       <span class="route-pill">Post local tasks</span>
       <span class="route-pill secondary">Earn nearby</span>
-      <span class="route-pill neutral">₹0 platform fee</span>
-      <span class="badge-live">7:00 AM – 12:30 AM daily</span>
+      <span class="route-pill neutral">Set your task budget</span>
+      <span class="meta-pill" data-service-copy="pause">Public tasks temporarily paused</span>
      </div>
     </section>
 
     <section style="margin-top: 26px" class="reveal">
      <div class="tabs">
-      <div class="tab-list" role="tablist" aria-label="How it works">
-       <button class="tab-btn is-active" data-tab="creator" role="tab" aria-selected="true">For task creators</button>
-       <button class="tab-btn" data-tab="doer" role="tab" aria-selected="false">For doers</button>
+      <div class="tab-list" aria-label="How it works">
+       <button class="tab-btn" id="creator-tab" type="button" aria-controls="creator">For task creators</button>
+       <button class="tab-btn" id="doer-tab" type="button" aria-controls="doer">For doers</button>
       </div>
       <div class="tab-panels">
-       <div class="tab-panel is-active" data-tab-panel="creator" role="tabpanel">
+       <div class="tab-panel" id="creator">
+        <h3>For task Creators</h3>
         <ol class="steps-list">
          <li>
           <span class="step-number">1</span>
@@ -199,7 +199,8 @@
          </li>
         </ol>
        </div>
-       <div class="tab-panel" data-tab-panel="doer" role="tabpanel">
+       <div class="tab-panel" id="doer">
+        <h3>For Doers</h3>
         <ol class="steps-list">
          <li>
           <span class="step-number">1</span>
@@ -243,10 +244,9 @@
      <section class="section light reveal">
       <h2>Operating hours &amp; scheduling</h2>
       <p>
-       Barrtar operates from 7:00 AM to 12:30 AM every day. Posting,
-       matching, and task alerts happen inside this window. Tasks can
-       be scheduled for now, later today, tomorrow, or the day after —
-       so help arrives exactly when you need it.
+       Barrtar supports immediate tasks and scheduling for later today, tomorrow or the day after.
+       Task matching and completion depend on Doer availability and acceptance.
+       Operating hours will be confirmed before public task services resume.
       </p>
      </section>
 
@@ -261,8 +261,7 @@
      <section class="section light">
       <h2>What Barrtar does not do</h2>
       <p>
-       Barrtar does not charge users a platform fee, does not hold
-       user money, and does not guarantee earnings, payment recovery,
+       Barrtar does not hold user money or guarantee earnings, payment recovery,
        task completion, or perfect safety. Barrtar provides discovery,
        matching, coordination, verification gates, task evidence, and
        dispute support.
@@ -282,7 +281,7 @@
        <span class="brand-mark"><img src="../apple-touch-icon.png" alt="" /></span>
        <span>Barrtar</span>
       </a>
-      <p>Barrtar karo! Post safe local tasks, find nearby help, or earn by helping others — now live on Android in Borivali, Dahisar, and Mira Road.</p>
+      <p data-service-copy="footer">Barrtar karo! A hyperlocal task marketplace connecting people, businesses and local talent.</p>
      </div>
      <div class="footer-col">
       <h4>Product</h4>
@@ -312,7 +311,7 @@
     </div>
     <div class="footer-bottom">
      <span>&copy; 2026 Barrtar. All rights reserved.</span>
-     <span class="mono">Available in Borivali · Dahisar · Mira Road · Android live · iOS coming soon</span>
+     <span class="mono" data-service-copy="footer-status">Android released · Mumbai pilot in preparation.</span>
     </div>
    </footer>
   </div>

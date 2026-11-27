@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "serve": "node scripts/serve-static.mjs",
+    "sync:status": "node scripts/sync-service-status.mjs",
+    "check:status": "node scripts/sync-service-status.mjs --check",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install chromium"
   },
